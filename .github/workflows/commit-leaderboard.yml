@@ -1,0 +1,23 @@
+name: Commit leaderboard → Discord
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: commit-leaderboard
+  cancel-in-progress: false
+
+jobs:
+  leaderboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update leaderboard message
+        env:
+          GH_TOKEN: ${{ secrets.ROADMAP_TOKEN }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_LEADERBOARD_WEBHOOK }}
+          MESSAGE_ID: ${{ vars.LEADERBOARD_MESSAGE_ID }}
+          REPO: ${{ github.repository }}
+        run: python3 scripts/commit_leaderboard.py
