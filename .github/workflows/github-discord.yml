@@ -2,9 +2,9 @@ name: GitHub → Discord notifications
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # poll: review requests, CI failures, discussions
-    - cron: "0 8 * * 1-5"    # stale PRs, weekdays 08:00 UTC
-    - cron: "0 8 * * 1"      # weekly digest, Mondays 08:00 UTC
+    - cron: "6-59/10 * * * *"   # poll: review requests, CI failures, discussions
+    - cron: "7 8 * * 1-5"    # stale PRs, weekdays 08:07 UTC
+    - cron: "13 8 * * 1"      # weekly digest, Mondays 08:13 UTC
   workflow_dispatch:
     inputs:
       job:
@@ -26,8 +26,8 @@ jobs:
         id: pick
         run: |
           case "${{ github.event.schedule }}" in
-            "0 8 * * 1-5") echo "job=stale" >> "$GITHUB_OUTPUT" ;;
-            "0 8 * * 1")   echo "job=digest" >> "$GITHUB_OUTPUT" ;;
+            "7 8 * * 1-5") echo "job=stale" >> "$GITHUB_OUTPUT" ;;
+            "13 8 * * 1")   echo "job=digest" >> "$GITHUB_OUTPUT" ;;
             "")            echo "job=${{ inputs.job }}" >> "$GITHUB_OUTPUT" ;;
             *)             echo "job=poll" >> "$GITHUB_OUTPUT" ;;
           esac
