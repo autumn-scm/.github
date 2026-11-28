@@ -1,0 +1,40 @@
+name: GitHub → Discord notifications
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # poll: review requests, CI failures, discussions
+    - cron: "0 8 * * 1-5"    # stale PRs, weekdays 08:00 UTC
+    - cron: "0 8 * * 1"      # weekly digest, Mondays 08:00 UTC
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run
+        type: choice
+        options: [poll, stale, digest]
+        default: poll
+
+concurrency:
+  group: github-discord-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick job
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 8 * * 1-5") echo "job=stale" >> "$GITHUB_OUTPUT" ;;
+            "0 8 * * 1")   echo "job=digest" >> "$GITHUB_OUTPUT" ;;
+            "")            echo "job=${{ inputs.job }}" >> "$GITHUB_OUTPUT" ;;
+            *)             echo "job=poll" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Run ${{ steps.pick.outputs.job }}
+        env:
+          GH_TOKEN: ${{ secrets.ROADMAP_TOKEN }}
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
+          BOT_STATE: ${{ vars.DISCORD_BOT_STATE }}
+          REPO: ${{ github.repository }}
+        run: python3 scripts/github_discord.py ${{ steps.pick.outputs.job }}
