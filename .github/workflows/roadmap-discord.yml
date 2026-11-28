@@ -1,0 +1,25 @@
+name: Roadmap → Discord
+
+# GitHub has no Actions trigger for org Projects, so poll the Roadmap
+# project and announce items whose Status moved to "Done".
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: roadmap-discord
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Announce completed roadmap items
+        env:
+          GH_TOKEN: ${{ secrets.ROADMAP_TOKEN }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_ROADMAP_WEBHOOK }}
+          LAST_CHECK: ${{ vars.ROADMAP_LAST_CHECK }}
+          REPO: ${{ github.repository }}
+        run: python3 scripts/roadmap_discord.py
