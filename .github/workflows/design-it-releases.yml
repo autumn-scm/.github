@@ -1,0 +1,25 @@
+name: design-it releases → Discord
+
+# design-it lives in a personal repo, so poll its releases and post new ones
+# (with the .exe builds attached) to Discord #design-it-releases.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: design-it-releases
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post new design-it releases
+        env:
+          GH_TOKEN: ${{ secrets.ROADMAP_TOKEN }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_DESIGNIT_WEBHOOK }}
+          LAST_RELEASE_ID: ${{ vars.DESIGNIT_LAST_RELEASE_ID }}
+          REPO: ${{ github.repository }}
+        run: python3 scripts/design_it_releases.py
